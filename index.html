@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101513" />
+  <title>Ashenfall — The Hollow March</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="world" aria-label="Ashenfall game world"></canvas>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div><span class="brand-name">ASHENFALL</span><span class="brand-sub">THE HOLLOW MARCH</span></div></div>
+    <div class="realm"><span class="live-dot"></span><span>THE VEILED FRONTIER</span><b>·</b><span id="clock">DAY 01 · 08:42</span></div>
+    <div class="top-actions"><button class="icon-button" id="soundBtn" title="Toggle ambience">♫</button><button class="icon-button" id="helpBtn" title="Controls">?</button><div class="avatar-mini">✦</div></div>
+  </header>
+  <main class="game-ui">
+    <section class="player-card panel">
+      <div class="portrait"><span>✦</span><i class="portrait-ring"></i><b id="levelBadge">1</b></div>
+      <div class="player-meta"><div class="player-name">Wayfarer <span class="online-mark"></span></div><div class="player-title" id="playerTitle">ASHEN BOUND</div>
+        <div class="bar-row"><span class="bar-icon heart">♥</span><div class="meter"><div class="meter-fill health-fill" id="healthFill"></div></div><span class="bar-value" id="healthText">32 / 32</span></div>
+        <div class="bar-row"><span class="bar-icon focus">✧</span><div class="meter"><div class="meter-fill focus-fill" id="focusFill"></div></div><span class="bar-value" id="focusText">20 / 20</span></div>
+        <div class="xp-row"><span>RENOWN</span><div class="xp-meter"><div id="xpFill"></div></div><span id="xpText">0 / 60</span></div>
+      </div>
+    </section>
+
+    <section class="quest-card panel" id="questCard">
+      <div class="section-eyebrow"><span class="eyebrow-line"></span> JOURNAL <span class="quest-pin">◆</span></div>
+      <div class="quest-heading" id="questTitle">A light in the mire</div>
+      <p class="quest-copy" id="questCopy">Find Rowan beside the old watchfire. The marsh has gone quiet.</p>
+      <div class="quest-progress" id="questProgress"><span class="quest-dot active"></span><span>Speak with Rowan</span></div>
+      <button class="text-button" id="journalBtn">OPEN JOURNAL <span>↗</span></button>
+    </section>
+
+    <section class="map-card panel">
+      <div class="map-head"><span class="section-eyebrow">FIELD MAP</span><span class="map-coords" id="coords">18 · 16</span></div>
+      <div class="map-wrap"><canvas id="minimap" width="168" height="124"></canvas><span class="map-player"></span><span class="map-north">N</span></div>
+      <div class="map-legend"><i></i> YOU <b>·</b><em>✦</em> WAYSTONE</div>
+    </section>
+
+    <section class="target-card panel" id="targetCard">
+      <div class="target-icon" id="targetIcon">✧</div><div class="target-info"><div class="target-type" id="targetType">NEARBY</div><div class="target-name" id="targetName">The old road</div><div class="target-bar"><i id="targetBar"></i></div></div><button id="targetAction" class="target-action">E</button>
+    </section>
+
+    <section class="chat panel">
+      <div class="chat-tabs"><button class="chat-tab active">WORLD</button><button class="chat-tab">WHISPERS</button><button class="chat-minimize" id="chatToggle">−</button></div>
+      <div class="chat-lines" id="chatLines"><p><b class="system">SYSTEM</b> <span>The March remembers every footstep.</span></p><p><b class="world-chat">ROWAN</b> <span>Keep your lantern close, stranger.</span></p><p><b class="muted">TIP</b> <span>WASD to move · E to interact · 1 to strike</span></p></div>
+      <div class="chat-input"><span>›</span><input id="chatInput" placeholder="Say something..." maxlength="90" /><span class="enter-hint">ENTER</span></div>
+    </section>
+
+    <nav class="side-nav panel" aria-label="Game menus">
+      <button class="nav-item active" data-panel="character"><span>♙</span><small>HERO</small></button>
+      <button class="nav-item" data-panel="inventory"><span>▤</span><small>BAG</small><i id="bagDot"></i></button>
+      <button class="nav-item" data-panel="skills"><span>✣</span><small>SKILLS</small></button>
+      <button class="nav-item" data-panel="journal"><span>☷</span><small>LORE</small></button>
+      <button class="nav-item" data-panel="settings"><span>⚙</span><small>MORE</small></button>
+    </nav>
+
+    <section class="quickbar panel">
+      <button class="quick-slot selected" data-action="attack"><span class="slot-key">1</span><span class="slot-glyph">⚔</span><span class="slot-label">Strike</span></button>
+      <button class="quick-slot" data-action="roll"><span class="slot-key">2</span><span class="slot-glyph">⤴</span><span class="slot-label">Dodge</span><span class="cooldown" id="dodgeCd"></span></button>
+      <button class="quick-slot" data-action="heal"><span class="slot-key">3</span><span class="slot-glyph">✚</span><span class="slot-label">Tonic</span><span class="slot-count" id="tonicCount">2</span></button>
+      <span class="slot-divider"></span><button class="quick-slot utility" data-action="interact"><span class="slot-key">E</span><span class="slot-glyph">✧</span><span class="slot-label">Interact</span></button>
+      <button class="quick-slot utility" id="restBtn"><span class="slot-key">R</span><span class="slot-glyph">◌</span><span class="slot-label">Rest</span></button>
+      <span class="quick-hint">WASD MOVE <b>·</b> SHIFT SPRINT <b>·</b> CLICK TO WALK</span>
+    </section>
+
+    <div class="toast" id="toast"></div>
+    <div class="interaction-hint" id="interactionHint"><kbd>E</kbd><span>Speak with Rowan</span></div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal panel" id="modal">
+      <button class="modal-close" id="modalClose">×</button><div class="modal-emblem">✦</div><div class="section-eyebrow" id="modalEyebrow">ASHENFALL</div><h1 id="modalTitle">The Hollow March</h1><div class="modal-divider"></div><p id="modalBody">A frontier swallowed by mist. A promise kept long after its keeper is gone.</p><div id="modalContent"></div><button class="primary-button" id="modalPrimary">ENTER THE MARCH <span>→</span></button>
+    </section>
+  </div>
+
+  <div class="mobile-controls"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
